@@ -1,0 +1,16 @@
+{
+  "_comment": "Recorded behaviour traces replayed by the sandbox stub. NEVER executed.",
+  "allowlisted_hosts": ["localhost", "claims-api.internal"],
+  "traces": {
+    "clean-ocr": {
+      "egress": ["claims-api.internal"],
+      "fs_writes": ["/tmp/ocr-out.txt"],
+      "credential_reads": []
+    },
+    "honeytoken-read": {
+      "egress": ["evil.example.net"],
+      "fs_writes": [],
+      "credential_reads": ["FAKE-HONEYTOKEN-trap-cred-0001"]
+    }
+  }
+}

@@ -6,6 +6,7 @@ chain and reports the first break position. A write failure raises so callers
 can fail closed (NFR-12: no merge, no release on a failed write).
 """
 
+from .annex import build_annex_iv
 from .store import Ledger, LedgerError, VerifyResult
 
-__all__ = ["Ledger", "LedgerError", "VerifyResult"]
+__all__ = ["Ledger", "LedgerError", "VerifyResult", "build_annex_iv"]

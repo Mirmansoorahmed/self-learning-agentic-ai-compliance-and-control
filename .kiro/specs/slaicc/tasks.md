@@ -131,7 +131,7 @@ Checklist convention: `[ ]` not started. Each task lists the requirements it sat
   - _Requirements:_ 10.3, 10.4.
   - _Tests:_ report files generated from a demo ledger; verify result shown.
 - [ ] **6.4 Docs + expected output.** Write `README.md` (what it is, 5-minute quickstart, demo script, limits), finalise `docs/LIMITS.md` (what is simulated), `demo/run_demo.sh` and `demo/expected_output.md`.
-  - _Requirements:_ 10.1, NFR-11, and the limits in design §10.
+  - _Requirements:_ 10.1, NFR-11, and the limits in design §11.
   - _Tests:_ `demo/expected_output.md` matches the deterministic demo output (golden check).
 - [ ] **6.5 Final full test run.** `make test` (pytest + opa test) and both `make demo` / `make demo-local` green; steering-compliance check green.
   - _Requirements:_ NFR-9, NFR-10, and all of the above.

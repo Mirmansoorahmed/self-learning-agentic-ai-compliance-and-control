@@ -25,4 +25,30 @@ Nothing here is measured on real systems and nothing is a legal conclusion.
   real-looking PII. It is a guardrail, not a secrets vault or a DLP product, and
   can produce false negatives on well-obfuscated content.
 
-Further limits for later phases are listed in `.kiro/specs/slaicc/design.md` (section 11).
+## Full-system limits (what is simulated)
+
+- **OPA vs the Python mirror.** The `.rego` policies in `catalog/policies/` are
+  the source of truth and run under `opa test` / the OPA server. When the `opa`
+  binary is absent, the app evaluates an equivalent Python mirror
+  (`src/slaicc/policy_mirror.py`) with the same input/output contracts. Both are
+  kept in step by shared tests; the mirror exists so the demo runs offline.
+- **Verifier sandbox.** The sandbox step replays recorded behaviour traces from
+  `data/synthetic/behaviour_traces.json`. It NEVER executes untrusted code and
+  detects only what a trace encodes (honeytoken reads, non-allowlisted egress).
+- **Simulated PR.** Approval "merges" by committing to a temp copy of `catalog/`
+  with local git. It never touches the developer's branch, GitHub, or a remote.
+  Published artefacts go to `publish/gateway/` and `publish/clients/`.
+- **Governed-audit statistics are PROPOSED.** Acceptance uses an exact one-sided
+  binomial (Clopper–Pearson) lower bound, computed with a stdlib continued
+  fraction — no third-party stats library and no worst-case Hoeffding. The
+  synthetic world, margins (delta/epsilon), alpha and sample sizes are planning
+  aids chosen for the demo, not validated for any real system. They need a
+  statistician's sign-off (see `docs/DESIGN.md` §13.2).
+- **Protected-capability list** is only as complete as its entries; anything
+  unlisted is not protected.
+- **Annex IV 2(g)-style record** is a technical record designed so the question
+  can be answered later; it is NOT a legal conclusion.
+- **Determinism.** Every random draw is seeded; `make demo` output is reproducible
+  and pinned in `demo/expected_output.md`.
+
+Further design-level limits are in `.kiro/specs/slaicc/design.md` (section 11).

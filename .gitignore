@@ -32,5 +32,9 @@ htmlcov/
 report.html
 report.md
 *.ledger.db
+*.crstore.db
 demo.ledger.db
+demo.crstore.db
+publish/
+.demo-work/
 /tmp/

@@ -1,0 +1,27 @@
+# slaicc allowlist (simulated catalog repo). Synthetic data only (PROPOSED demo).
+# Each entry: kind (mcp|plugin|skill|repo), name, version, digest (pinned), scopes.
+# Digests are obviously-fake synthetic sha256-style hex strings.
+items:
+  - kind: mcp
+    name: claims-lookup
+    version: 1.2.0
+    digest: "sha256:aaaa000000000000000000000000000000000000000000000000000000000001"
+    scopes:
+      - read:claims
+  - kind: skill
+    name: claims-summary
+    version: 2.0.0
+    digest: "sha256:bbbb000000000000000000000000000000000000000000000000000000000002"
+    scopes:
+      - read:claims
+  - kind: plugin
+    name: tariff-formatter
+    version: 0.5.1
+    digest: "sha256:cccc000000000000000000000000000000000000000000000000000000000003"
+    scopes: []
+  - kind: repo
+    name: northwind/claims-tools
+    version: 1.0.0
+    digest: "sha256:dddd000000000000000000000000000000000000000000000000000000000004"
+    scopes:
+      - read:repo

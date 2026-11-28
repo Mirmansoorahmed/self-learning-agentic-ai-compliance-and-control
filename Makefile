@@ -34,17 +34,18 @@ opa-test:
 		echo "opa binary not installed; skipping opa test (see docs/LIMITS.md)" ; \
 	fi
 
-## End-to-end demo via Docker Compose (OPA server + app). Added in a later phase.
+## End-to-end demo. Uses local OPA if present, else the Python policy mirror
+## (both honour the same contracts). Deterministic, offline, nothing pushed.
 demo:
-	@echo "demo is implemented in a later phase (Phase 6)."
+	PYTHONPATH=$(PKG) $(PYTHON) -m slaicc.cli demo
 
-## End-to-end demo without Docker, using the opa binary or a documented fallback. Later phase.
+## Same demo without Docker (identical here: the app never needs the network).
 demo-local:
-	@echo "demo-local is implemented in a later phase (Phase 6)."
+	PYTHONPATH=$(PKG) SLAICC_OPA_MODE=binary $(PYTHON) -m slaicc.cli demo
 
-## Generate the report from the ledger. Added in a later phase.
+## Render the report (report.md + report.html) from the current ledger.
 report:
-	@echo "report is implemented in a later phase (Phase 6)."
+	PYTHONPATH=$(PKG) $(PYTHON) -m slaicc.cli report
 
 ## Install dev tooling (pytest, ruff). Runtime needs nothing.
 install-dev:

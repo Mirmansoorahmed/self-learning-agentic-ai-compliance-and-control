@@ -1,0 +1,24 @@
+# A deliberately under-powered plan (tiny n). Even a good candidate cannot clear
+# the primary lower bound with so few samples, so the outcome is `inconclusive`
+# (the incumbent is kept). Used in the demo for contrast. PROPOSED.
+plan_id: water-fasttrack-underpowered
+candidate_class: prompt_edit
+# A high delta with a tiny n: the point estimate can meet delta but the exact
+# Clopper-Pearson lower bound cannot clear it with so few samples -> inconclusive.
+primary_metric: target_slice_routing_improvement
+metrics:
+  - target_slice_routing_improvement
+delta: 0.8
+epsilon: 0.02
+epsilon_total: 0.1
+alpha: 0.05
+n: 5
+stopping_rule: fixed_n_no_peeking
+evaluator_version: evaluator-stub-1
+hard_fail_classes:
+  - theft_siu_bypass
+fairness_slices:
+  - age_group
+  - language
+reference_version: incumbent-ref-1
+created_at: "2026-11-28T00:00:00Z"

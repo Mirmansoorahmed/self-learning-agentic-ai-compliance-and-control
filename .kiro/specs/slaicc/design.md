@@ -138,7 +138,7 @@ Deterministic, seeded, narrated. Steps map to Requirement 11:
 1. Unapproved MCP install → blocked + CR + ledger record.
 2. Same item via ticket + drift → deduped into one CR.
 3. Candidate A (hidden instruction + trap-cred read) → `X`. Candidate B (clean) → `R` → one reviewer approves → simulated PR commit → publish → install now allowed.
-4. Approved item bumps version + adds a permission → `version_drift` CR → scope diff → tier `F` → two reviewers.
+4. Approved item bumps version + adds a permission → `version_drift` CR → scope diff → decision `F` → two reviewers.
 5. Memory: safe note auto-applied; injection-like note staged; prompt change → `T2` → governed audit over all stand-ins: `good` accept; `overfit`, `overbroad`, `subtle_harm` reject; an under-powered candidate `inconclusive`; the tuning-set-only contrast gate shown wrongly passing the bad candidates.
 6. Good candidate → shadow → canary (forced breach → auto-stop + rollback) → enforce; kill switch denies a digest.
 7. `ledger verify` passes; manual tamper demo fails; `report` generated.
