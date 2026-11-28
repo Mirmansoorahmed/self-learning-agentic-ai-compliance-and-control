@@ -17,9 +17,9 @@ Checklist convention: `[ ]` not started. Each task lists the requirements it sat
 - [ ] **0.3 Config and signing.** Implement `config.py` (seeds, paths, OPA mode, fake HMAC keys from env) and `signing.py` (HMAC-SHA256 sign/verify with clearly-fake demo keys).
   - _Requirements:_ 3.1, NFR-1, NFR-3.
   - _Tests:_ sign→verify passes; tampered payload fails verify; keys are obviously fake.
-- [ ] **0.4 Evidence ledger core + verify.** Implement `ledger/` on SQLite: append-only, hash-chained records; `verify` walks the chain and reports the break position on tamper.
-  - _Requirements:_ 9.1, 9.2, 9.3, 9.5.
-  - _Tests:_ append N records, `verify` passes; mutate one row, `verify` fails at the right seq.
+- [ ] **0.4 Evidence ledger core + verify.** Implement `ledger/` on SQLite: append-only, hash-chained records; `verify` walks the chain and reports the break position on tamper. A ledger write failure propagates as an error that callers must treat as fail-closed (no merge, no release).
+  - _Requirements:_ 9.1, 9.2, 9.3, 9.5, NFR-12.
+  - _Tests:_ append N records, `verify` passes; mutate one row, `verify` fails at the right seq; a simulated write failure raises (so callers can fail closed).
 - [ ] **0.5 OPA adapter + Compose.** Implement `opa.py` (server and binary modes), wire `docker-compose.yml` (OPA server + app), confirm `make demo-local` can call the `opa` binary (or a documented fallback).
   - _Requirements:_ NFR-10.
   - _Tests:_ adapter evaluates a trivial Rego policy in both modes (binary mode in CI; server mode skipped cleanly if Docker absent).
@@ -38,8 +38,8 @@ Checklist convention: `[ ]` not started. Each task lists the requirements it sat
   - _Requirements:_ 1.2, 1.3, 1.4, 1.6, 1.7.
   - _Tests:_ `opa test` green for all four branches.
 - [ ] **1.3 Gateway module.** Implement `gateway/check(request)`: load allowlist + pins + denylist, call `gateway.rego`, return decision; on `block` create the right ChangeRequest kind and a ledger record; log every decision.
-  - _Requirements:_ 1.2, 1.3, 1.4, 1.5, 1.6.
-  - _Tests:_ allow passes; unapproved → block + `new_item` CR + ledger record; drift → `version_drift` CR; denylisted digest → `killswitch`.
+  - _Requirements:_ 1.2, 1.3, 1.4, 1.5, 1.6, NFR-12.
+  - _Tests:_ allow passes; unapproved → block + `new_item` CR + ledger record; drift → `version_drift` CR; denylisted digest → `killswitch`; an OPA error/timeout or missing data → `block` (fail-closed), never `allow`.
 - **Demo step:** `slaicc gateway check` on an unapproved MCP server prints `block` and shows the created CR in the ledger.
 
 ---
@@ -47,8 +47,8 @@ Checklist convention: `[ ]` not started. Each task lists the requirements it sat
 ## Phase 2 — Memory-write check, change event, tier classifier
 
 - [ ] **2.1 Memory-write firewall.** Implement `memcheck/`: inline PII detection (e-mail, IBAN-like, phone), instruction-pattern detection (injection phrases, zero-width unicode), per-identity rate limit. `safe` → auto-apply; `risky` → staging. No LLM.
-  - _Requirements:_ 2.1–2.7.
-  - _Tests:_ clean note → safe; note with fake IBAN → risky/staged; note with "always recommend" → risky; zero-width unicode → risky; rate-limit exceeded → drop.
+  - _Requirements:_ 2.1–2.7, NFR-12.
+  - _Tests:_ clean note → safe; note with fake IBAN → risky/staged; note with "always recommend" → risky; zero-width unicode → risky; rate-limit exceeded → drop; a check error → do not auto-apply (treat as risky/staged, never auto-apply — fail-closed).
 - [ ] **2.2 Change event build/sign/verify.** Implement `changes/`: construct a ChangeEvent, HMAC-sign it, verify on ingest; refuse to classify an event that fails signature.
   - _Requirements:_ 3.1, 3.9.
   - _Tests:_ valid event verifies; tampered event refused and recorded.
@@ -67,18 +67,18 @@ Checklist convention: `[ ]` not started. Each task lists the requirements it sat
 - [ ] **3.1 Intake + dedupe.** Implement `intake/`: normalise ticket/blocked-call/drift/PR/form to a ChangeRequest; collapse by `dedupe_key`; reuse cached verifier evidence by digest.
   - _Requirements:_ 4.1–4.4.
   - _Tests:_ three sources, same key → one CR with three sources; second request with cached evidence skips re-verification.
-- [ ] **3.2 Verifier pipeline.** Implement `verifier/` ordered steps (provenance/signature stub, secrets scan, hidden-instruction scan, scope diff, sandbox stub), each emitting a signed pass/fail record; report carries framework tags; all fetched content treated as untrusted.
-  - _Requirements:_ 5.1–5.8.
-  - _Tests:_ fake token → secrets fail; injection phrase / zero-width / "do not tell the user" → hidden-instruction fail; scope diff lists added permissions; sandbox trace reading `FAKE-HONEYTOKEN-*` or non-allowlisted egress → fail; clean candidate → all pass; framework tags present.
-- [ ] **3.3 `approval.rego` + tests.** Implement `catalog/policies/approval.rego` per the §4 contract and `approval_test.rego` for P, R, F, X.
-  - _Requirements:_ 6.1–6.5, 6.9.
-  - _Tests:_ `opa test` green for each decision; secret/hidden-instruction/trap/forbidden → X.
-- [ ] **3.4 Decision + SoD approvals.** Map the verifier report to P/R/F/X; enforce approver ≠ requester for R, and two different-function approvers for F.
-  - _Requirements:_ 6.1–6.5, 6.8.
-  - _Tests:_ self-approval rejected; F with same-function approvers rejected; valid R/F accepted.
-- [ ] **3.5 Simulated PR + publish.** On approval, commit `allowlist.yaml` + `pins.lock.json` into `catalog/` via local git (never GitHub/push); publish signed OPA bundle + pins to `gateway/` and `clients/` folders.
-  - _Requirements:_ 6.6, 6.7, NFR-6.
-  - _Tests:_ commit created locally, no remote used; published bundle + pins present; previously-blocked install now allowed.
+- [ ] **3.2 Verifier pipeline.** Implement `verifier/` ordered steps (provenance/signature stub, secrets scan, hidden-instruction scan, scope diff, sandbox stub), each emitting a signed pass/fail record; report carries framework tags; all fetched content treated as untrusted. Provide **both a pass fixture and a fail fixture for every step, including the provenance/signature stub**.
+  - _Requirements:_ 5.1–5.8, NFR-12.
+  - _Tests:_ each step has a pass fixture (→ pass) and a fail fixture (→ fail): provenance stub (valid vs bad/missing signature), secrets scan (clean vs fake token), hidden-instruction scan (clean vs injection/zero-width/"do not tell the user"), scope diff (empty vs added permissions), sandbox stub (declared trace vs `FAKE-HONEYTOKEN-*` read or non-allowlisted egress); clean candidate → all pass; framework tags present; **a step error/timeout → `fail` (fail-closed)**.
+- [ ] **3.3 `approval.rego` + tests.** Implement `catalog/policies/approval.rego` per the §4 contract (output field `decision`), where a new scope/tool/egress is **F**, and `P` only when `capability_delta_empty` and `checks_all_pass` (a patch version string alone never grants P). Add `approval_test.rego` for P, R, F, X.
+  - _Requirements:_ 6.1–6.5, 6.9, NFR-12.
+  - _Tests:_ `opa test` green for each decision; new permission/scope/tool/egress → F; empty delta + all checks pass → P; patch-only string with a non-empty delta → F, not P; secret/hidden-instruction/trap/forbidden → X; unknown/error input → not P (fail-closed).
+- [ ] **3.4 Decision + SoD approvals.** Map the verifier report to the `decision` field P/R/F/X; enforce approver ≠ requester for R, and **two different-function approvers for F** (a new permission or added scope requires F, matching Requirement 11.4).
+  - _Requirements:_ 6.1–6.5, 6.8, NFR-12.
+  - _Tests:_ new-permission CR → F with two different-function approvers (one approver rejected; same-function pair rejected); self-approval rejected; valid R/F accepted; missing/ambiguous decision → treated as not-approved (fail-closed).
+- [ ] **3.5 Simulated PR + publish.** On approval, commit `allowlist.yaml` + `pins.lock.json` into a **temp or demo copy** of `catalog/` via local git (never the developer's branch, never GitHub, never push); publish signed OPA bundle + pins to `publish/gateway/` and `publish/clients/`.
+  - _Requirements:_ 6.6, 6.7, NFR-6, NFR-12.
+  - _Tests:_ commit made in a temp/demo copy only (developer branch unchanged, no remote used); published bundle + pins present under `publish/gateway/` and `publish/clients/`; previously-blocked install now allowed; a ledger write failure → no merge and no publish (fail-closed).
 - **Demo step:** candidate with a hidden instruction → `X`; clean candidate → `R` → approve → PR commit → publish → install allowed; dedupe shown.
 
 ---
@@ -92,15 +92,15 @@ Checklist convention: `[ ]` not started. Each task lists the requirements it sat
   - _Requirements:_ 7.2, 7.3, 7.4, 7.9.
   - _Tests:_ plan hash in ledger precedes first read; post-read plan edit → audit invalid.
 - [ ] **4.3 Single-use audit set + read log.** Seeded draw, seal, commit hash, `svc:audit`-only read, log every read, refuse a second use, mark `exposed` on break-glass.
-  - _Requirements:_ 7.5, 7.6, 7.7, 7.8.
-  - _Tests:_ second use refused; non-`svc:audit` read refused; break-glass marks exposed; reads logged.
+  - _Requirements:_ 7.5, 7.6, 7.7, 7.8, NFR-12.
+  - _Tests:_ second use refused; non-`svc:audit` read refused; break-glass marks exposed; reads logged; a lost or corrupted sealed set → audit `inconclusive`, never `accept` (fail-closed).
 - [ ] **4.4 Protected-capability check.** Compare candidate vs fixed reference and incumbent per capability; bookkeep cumulative drift against `epsilon_total`.
   - _Requirements:_ 7.9.
   - _Tests:_ within-epsilon passes; breach fails; cumulative drift exhausting `epsilon_total` flags re-baseline.
 - [ ] **4.5 Three-outcome decision (Clopper–Pearson).** Implement exact one-sided binomial bound vs `delta`; hard-fail classes = any occurrence → reject; return accept/reject/inconclusive; add a tuning-set-only gate for contrast.
-  - _Requirements:_ 7.10, 7.11, 7.12, 7.13, 7.14, 7.15.
-  - _Tests:_ `good` → accept; `overfit`, `overbroad`, `subtle_harm` → reject; under-powered plan → inconclusive; tuning-only gate wrongly passes the bad ones; no Hoeffding used.
-- **Demo step:** `slaicc audit` runs the four candidates + the under-powered one and prints outcomes plus the contrast gate.
+  - _Requirements:_ 7.10, 7.11, 7.12, 7.13, 7.14, 7.15, NFR-12.
+  - _Tests:_ `good` → accept; `overfit`, `overbroad`, `subtle_harm` → reject; under-powered plan → inconclusive; tuning-only gate wrongly passes the bad ones; no Hoeffding used; an audit error/timeout → inconclusive, never accept (fail-closed).
+- **Demo step:** `slaicc audit` runs all stand-ins — `good` accepted; `overfit`, `overbroad`, `subtle_harm` rejected; an under-powered candidate inconclusive — and prints the tuning-set-only contrast gate wrongly passing the bad ones.
 
 ---
 
@@ -109,12 +109,12 @@ Checklist convention: `[ ]` not started. Each task lists the requirements it sat
 - [ ] **5.1 Approval with SoD.** Enforce proposer ≠ approver ≠ promoter and plan author ≠ release approver across the release path.
   - _Requirements:_ 8.1.
   - _Tests:_ each SoD violation rejected; valid chain accepted.
-- [ ] **5.2 Shadow + canary + stop authority.** Implement shadow (answers not served), canary (small share, pre-registered stop rule, named stop-authority list), candidate immutable during canary.
+- [ ] **5.2 Shadow + canary + stop authority.** Implement shadow (answers not served), canary (small share, pre-registered stop rule, named stop-authority list `human:ops-lead`, `human:risk`, `human:aco`), candidate immutable during canary. The proposer and promoter cannot override a stop; restart needs a new approval.
   - _Requirements:_ 8.2, 8.3, 8.4.
-  - _Tests:_ shadow does not serve; canary respects the stop rule; attempt to mutate during canary refused.
+  - _Tests:_ shadow does not serve; canary respects the stop rule; any one named authority can stop; proposer/promoter override refused; restart without a new approval refused; attempt to mutate during canary refused.
 - [ ] **5.3 Enforce, rollback, kill switch, compensating actions.** Implement enforce (re-pin for all), one-step rollback, kill switch (deny digest at gateway first), compensating-action list on stop, drift-monitor stub whose breach triggers rollback.
-  - _Requirements:_ 8.5, 8.6, 8.7, 8.8, 8.9, 8.10.
-  - _Tests:_ forced canary breach → auto-stop + rollback; enforce re-pins; kill switch denies at gateway first; compensating-action list surfaced; drift breach → rollback.
+  - _Requirements:_ 8.5, 8.6, 8.7, 8.8, 8.9, 8.10, NFR-12.
+  - _Tests:_ forced canary breach → auto-stop + rollback; enforce re-pins; kill switch denies at gateway first; compensating-action list surfaced; drift breach → rollback; a control-plane error during release → wait/hold, never enforce (fail-closed).
 - **Demo step:** `slaicc release` runs shadow → canary (forced breach → auto-stop + rollback) → enforce for the good candidate; kill switch denies a digest.
 
 ---

@@ -33,7 +33,7 @@ src/slaicc/
   opa.py           # thin OPA adapter: evaluate(policy, input) -> decision, for server and binary modes
   signing.py       # HMAC sign/verify with clearly-fake demo keys
   cli.py           # slaicc demo | report | ledger verify | (sub-commands per phase)
-  gateway/         # check(request): allow | block + CR; reads allowlist + pins via gateway.rego
+  gateway/         # enforcement MODULE (code): check(request) -> allow | block + CR; reads allowlist + pins via gateway.rego
   memcheck/        # inline PII + instruction-pattern + rate-limit check; safe->apply, risky->staging
   changes/         # change-event build/sign/verify; tier classify via tiers.rego
   intake/          # normalise + dedupe to one ChangeRequest; evidence reuse by digest
@@ -49,9 +49,12 @@ catalog/
   plans/           # pre-registered audit plans (yaml)
   policies/        # gateway.rego memory.rego tiers.rego approval.rego + *_test.rego
 data/synthetic/    # fixture items, attack samples, behaviour traces, synthetic claims world
+publish/           # published enforcement artefacts (NOT source): gateway/ and clients/ (signed OPA bundle + pins)
 demo/              # run_demo.sh, expected_output.md
 tests/             # pytest mirrors src/
 ```
+
+> Note: `src/slaicc/gateway/` is the enforcement **module** (Python). Published artefacts go to the top-level `publish/gateway/` and `publish/clients/` folders. The two are distinct; publishing never writes into `src/`.
 
 **Dependency rule:** `gateway`, `memcheck`, `changes`, `intake`, `verifier`, `audit`, `release`, `report` depend on `models`, `config`, `signing`, `ledger` and `opa`; they do not depend on each other except through the CLI orchestration and the ledger. This keeps modules testable in isolation.
 
@@ -76,7 +79,7 @@ All models are plain dataclasses, JSON-serialisable, with a stable field order f
 `cr_id, digest, steps[{name, status(pass|fail), evidence, signature}], framework_tags[], capability_delta{tools_added[], scopes_added[], egress_added[]}, overall(pass|fail)`.
 
 **Decision**
-`cr_id, tier(P|R|F|X), rule_ids[], reasons[], required_approvers, evidence_digests[]`.
+`cr_id, decision(P|R|F|X), rule_ids[], reasons[], required_approvers, evidence_digests[]`. The field is named `decision` to avoid clashing with the `tier` field (`T0..T3|forbidden`) on ChangeEvent classification.
 
 **LedgerRecord**
 `seq, prev_hash, record_hash, ts, actor, record_type, payload_digest, payload_ref, signature`. The chain invariant: `record_hash = sha256(seq + prev_hash + ts + actor + record_type + payload_digest)`.
@@ -96,8 +99,9 @@ The `opa.py` adapter sends `{"input": <dict>}` to a policy package and reads a s
 - output: `{tier: "T0"|"T1"|"T2"|"T3"|"forbidden", rule_ids[]}`
 
 **approval.rego** (`package slaicc.approval`)
-- input: `{version_bump: "patch"|"minor"|"major", scope_diff_empty(bool), checks_all_pass(bool), has_secret(bool), has_hidden_instruction(bool), trap_hit(bool), forbidden(bool), data_classes[], new_agent(bool), identity_widens_scope(bool), new_publisher(bool), new_tool(bool)}`
-- output: `{tier: "P"|"R"|"F"|"X", reasons[]}`
+- input: `{version_bump: "patch"|"minor"|"major", capability_delta_empty(bool), checks_all_pass(bool), has_secret(bool), has_hidden_instruction(bool), trap_hit(bool), forbidden(bool), data_classes[], new_agent(bool), new_scope(bool), new_tool(bool), egress_added(bool), identity_widens_scope(bool), new_publisher(bool)}`
+- output: `{decision: "P"|"R"|"F"|"X", reasons[]}`
+- rules: `X` if `has_secret` or `has_hidden_instruction` or `trap_hit` or `forbidden`; else `F` if `new_scope` or `new_tool` or `egress_added` or `new_agent` or `identity_widens_scope` or a touched personal/health/claims data class; else `R` if `new_publisher` or `version_bump` is minor/major or a scan warning; else `P` **only when** `capability_delta_empty` and `checks_all_pass`. A patch version string alone never grants `P`.
 
 **memory.rego** (`package slaicc.memory`) — optional policy mirror of the inline firewall for auditability; the enforcing path is the inline Python check (no LLM), and the Rego version documents the same rules for `opa test`.
 
@@ -110,9 +114,9 @@ Each policy ships `*_test.rego` with cases for every branch.
 3. **Change event + classifier.** Build and HMAC-sign the event; verify signature; call `tiers.rego`. Policy/test touches → `forbidden`.
 4. **Intake/dedupe.** Normalise all channels to a ChangeRequest; collapse by `dedupe_key`; reuse cached verifier evidence by digest.
 5. **Verifier.** Run ordered steps (provenance → secrets → hidden-instruction → scope-diff → sandbox stub). Each step signs a pass/fail record. Sandbox replays a fixture trace; honeytoken read or non-allowlisted egress → fail. Report carries framework tags.
-6. **Approval.** `approval.rego` maps evidence + capability delta to `P|R|F|X`. `P` auto-merges; `R`/`F` wait for distinct human approvers (SoD). `X` refused with reasons.
+6. **Approval.** `approval.rego` maps evidence + capability delta to `P|R|F|X`. `P` (empty capability delta and all checks pass) auto-merges; a new scope/tool/egress is `F`; `R`/`F` wait for distinct human approvers (SoD, `F` from two different functions); `X` refused with reasons.
 7. **Governed audit (T2/T3).** Register plan (hash to ledger first) → seeded single-use draw, seal, commit hash → `svc:audit` reads (logged) → protected-capability check vs fixed reference + incumbent → Clopper–Pearson lower bound vs `delta`, hard-fail classes → `accept|reject|inconclusive`.
-8. **Simulated PR + publish.** On approval/accept, commit `allowlist.yaml` + `pins.lock.json` into `catalog/` (local git, never GitHub), then publish signed OPA bundle + pins to `gateway/` and `clients/` folders.
+8. **Simulated PR + publish.** On approval/accept, commit `allowlist.yaml` + `pins.lock.json` into a **temp or demo copy** of `catalog/` (local git only, never the developer's branch, never GitHub, never a push), then publish the signed OPA bundle + pins to `publish/gateway/` and `publish/clients/`.
 9. **Release.** SoD-checked approval → shadow → canary (pre-registered stop rule, named authority) → enforce (re-pin). Forced breach → auto-stop + one-step rollback. Kill switch denies a digest at the gateway first. Compensating-action list surfaced on stop.
 10. **Ledger + report.** Every step appends a hash-chained record. `ledger verify` walks the chain. `report` renders `report.md`/`report.html` and the Annex IV export.
 
@@ -135,7 +139,7 @@ Deterministic, seeded, narrated. Steps map to Requirement 11:
 2. Same item via ticket + drift → deduped into one CR.
 3. Candidate A (hidden instruction + trap-cred read) → `X`. Candidate B (clean) → `R` → one reviewer approves → simulated PR commit → publish → install now allowed.
 4. Approved item bumps version + adds a permission → `version_drift` CR → scope diff → tier `F` → two reviewers.
-5. Memory: safe note auto-applied; injection-like note staged; prompt change → `T2` → governed audit: `good` accept, `overfit` reject, under-powered `inconclusive`; tuning-only gate shown wrongly passing bad ones.
+5. Memory: safe note auto-applied; injection-like note staged; prompt change → `T2` → governed audit over all stand-ins: `good` accept; `overfit`, `overbroad`, `subtle_harm` reject; an under-powered candidate `inconclusive`; the tuning-set-only contrast gate shown wrongly passing the bad candidates.
 6. Good candidate → shadow → canary (forced breach → auto-stop + rollback) → enforce; kill switch denies a digest.
 7. `ledger verify` passes; manual tamper demo fails; `report` generated.
 
@@ -155,11 +159,20 @@ Deterministic, seeded, narrated. Steps map to Requirement 11:
 | Ledger tampering | hash chain + `verify` | tamper detected |
 | Bad change in production | canary stop + rollback + kill switch | auto-stop, re-pin |
 
-## 10. Limits (what is simulated)
+## 10. Enterprise qualities (MVP)
+
+Scaled to the local 15-minute demo. No Kubernetes, no cloud, no real PKI, no real executing sandbox, no legal process — these map to design discipline, not infrastructure.
+
+- **Hot path (data plane only).** `gateway.check()` and the memcheck firewall are the only components in the request path. They use local OPA (binary or the Compose OPA socket) plus files and inline rules — **no LLM, no verifier, no governed audit, no network beyond localhost / the Compose OPA socket.** Everything else (intake, verifier, audit, release, ledger write) is control-plane and async.
+- **Audit access and separation of duties.** Only `svc:audit` may read audit-set **items**. The proposer, `agent:vela` and any tuner receive **verdict + aggregates only**, never items. The proposer cannot write or approve the audit plan. The plan author ≠ the release approver. Proposer ≠ approver ≠ promoter.
+- **CIA / availability.** The ledger stores **digests and references, not raw transcripts**. If OPA, the Audit Service or the control plane is down, **new changes wait** (never promoted on "unknown"); the data plane keeps serving the pinned bundle. A lost or corrupted audit set is **`inconclusive`, never a pass** (see NFR-12 and §7).
+- **Named canary stop authorities.** `human:ops-lead`, `human:risk` and `human:aco` may each stop a canary; any one is sufficient. The proposer and the promoter **cannot override a stop**. A stopped canary restart needs a **new approval** at the same tier. The candidate is immutable during the canary.
+
+## 11. Limits (what is simulated)
 
 - The **sandbox** never runs untrusted code; it replays recorded fixture traces. It detects only what the trace encodes.
 - **Signing** uses fake HMAC demo keys, not a real PKI/Sigstore. It demonstrates the control, not production cryptography.
-- The **"PR to the catalog"** is a local git commit in the demo workspace. No GitHub, no push.
+- The **"PR to the catalog"** is a local git commit in a temp or demo copy of `catalog/`, never a commit on the developer's branch and never a push. Published artefacts land in `publish/gateway/` and `publish/clients/`.
 - **Statistics** (Clopper–Pearson, margins, alpha) are PROPOSED planning aids, not validated for this system; they need statistician sign-off (see `docs/DESIGN.md` §13.2).
 - The **protected-capability list** is only as complete as its entries; anything unlisted is not protected.
 - Fairness slices, PII and claims are **synthetic**; they measure the generator/fixtures, not real customers.
