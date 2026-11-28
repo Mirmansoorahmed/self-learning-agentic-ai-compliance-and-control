@@ -67,7 +67,9 @@ def _evaluate_binary(package: str, inp: dict[str, Any], cfg: Config | None) -> d
     query = f"data.{package}.{rule}"
     proc = subprocess.run(
         ["opa", "eval", "--format=json", "--stdin-input", "--data", policies_dir, query],
-        input=json.dumps({"input": inp}),
+        # `--stdin-input` reads the bare input document (it becomes `input`), so
+        # send the document itself, not a {"input": ...} wrapper.
+        input=json.dumps(inp),
         capture_output=True,
         text=True,
         timeout=30,

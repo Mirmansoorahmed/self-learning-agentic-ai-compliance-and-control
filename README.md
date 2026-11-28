@@ -47,26 +47,42 @@ make test
 demo then the report. The expected demo output is pinned in
 `demo/expected_output.md` and checked by a golden test.
 
-## Demo story
+## What you will see
 
-A blocked unapproved MCP install → the same request deduped from three channels →
-a verifier that refuses a candidate with a hidden instruction and a trap-credential
-read while passing a clean one (one reviewer, simulated PR, publish) → a version
-drift that adds a permission routed to four-eyes (F) → a self-learning agent whose
-safe memory auto-applies, injection-like memory is staged, and prompt change goes
-through a governed audit (good accepted; overfit/overbroad/subtle-harm rejected;
-an under-powered plan inconclusive; a tuning-set-only gate shown wrongly passing
-the bad ones) → shadow → canary (forced breach → auto-stop + rollback) → enforce →
-kill switch → `ledger verify`.
+Running `make demo` prints these steps (deterministic; pinned in
+`demo/expected_output.md`):
+
+1. An unapproved MCP server install is **blocked** and a Change Request is opened.
+2. The same request from ticket and drift detection is **deduped** into one CR.
+3. The verifier refuses a candidate with a hidden instruction and a trap-credential
+   read (**decision X**), and passes a clean one (**decision R**, one reviewer);
+   the simulated PR is committed locally, published, and the install is allowed.
+4. An approved item ships a new version with a new permission → a `version_drift`
+   CR, a scope diff, and **decision F** (two reviewers from different functions).
+5. A safe memory note is **auto-applied**, an injection-like note is **staged**, a
+   prompt change is classified **T2**, and the governed audit accepts `good`,
+   rejects `overfit`/`overbroad`/`subtle_harm`, marks an under-powered plan
+   `inconclusive`, and shows the tuning-set-only gate wrongly passing the bad ones.
+6. Release runs shadow → canary (**forced breach → auto-stop + rollback**) →
+   enforce; the kill switch denies a digest at the gateway first.
+7. `ledger verify` reports **OK** for the hash-chained evidence ledger.
 
 ## Policies (OPA/Rego) and the Python mirror
 
 Decisions live as policy-as-code in `catalog/policies/` (`gateway.rego`,
-`tiers.rego`, `approval.rego`, each with `*_test.rego`). When the `opa` binary is
-present, `make test` runs `opa test` and the app evaluates through OPA. When it is
-absent (e.g. an offline sandbox), the app uses an equivalent Python mirror
-(`src/slaicc/policy_mirror.py`) that honours the same input/output contracts, so
-the demo is fully runnable offline. The Rego files remain the source of truth.
+`tiers.rego`, `approval.rego`, each with `*_test.rego`). The Rego files are the
+source of truth.
+
+**Without the `opa` binary, the app uses the Python mirror.** When `opa` is on
+`PATH`, `make test` runs `opa test catalog/policies` and the app evaluates through
+OPA; when it is absent, the app falls back to `src/slaicc/policy_mirror.py`, which
+honours the same input/output contracts, so the demo runs fully offline.
+
+**Docker Compose was not run in this environment.** `docker-compose.yml` wires an
+OPA server plus the app for a server-mode demo, but it was not exercised here;
+`make demo` and `make demo-local` run the identical story without Docker (the app
+never needs the network). Run `opa test catalog/policies` and the Compose stack in
+a host that has `opa`/Docker to exercise those paths.
 
 ## Layout
 

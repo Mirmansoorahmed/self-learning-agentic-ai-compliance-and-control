@@ -35,6 +35,6 @@ report.md
 *.crstore.db
 demo.ledger.db
 demo.crstore.db
-publish/
+/publish/
 .demo-work/
 /tmp/

@@ -95,7 +95,7 @@ Acceptance criteria use EARS keywords: **WHEN** (event), **IF** (precondition/st
 
 ---
 
-## Requirement 6 — Tier decision P/R/F/X and simulated PR + publish
+## Requirement 6 — Decision P/R/F/X and simulated PR + publish
 
 **User story:** As a compliance owner, I want verifier evidence turned into a P/R/F/X decision by policy, and approvals simulated as a local commit and publish, so that only approved pins reach the gateway and clients without ever touching GitHub.
 
