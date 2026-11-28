@@ -30,4 +30,7 @@ htmlcov/
 
 # Local demo artefacts
 report.html
+report.md
+*.ledger.db
+demo.ledger.db
 /tmp/

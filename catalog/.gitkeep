@@ -1,0 +1,2 @@
+# Catalog repo (simulated) — populated in Phase 1+: allowlist.yaml, pins.lock.json,
+# capabilities.yaml, plans/, policies/. Kept so the scaffold directory exists.
