@@ -1,0 +1,25 @@
+# Pre-registered audit plan (PROPOSED). Statistics are a planning aid, not a
+# validated guarantee for this system (see docs/LIMITS.md). Metrics and margins
+# are fixed BEFORE the audit set is drawn; the plan hash is written to the ledger
+# first.
+plan_id: water-fasttrack-v1
+candidate_class: prompt_edit
+primary_metric: target_slice_routing_improvement
+metrics:
+  - target_slice_routing_improvement
+  - protected_non_target_water
+  - protected_glass
+delta: 0.1
+epsilon: 0.02
+epsilon_total: 0.1
+alpha: 0.05
+n: 200
+stopping_rule: fixed_n_no_peeking
+evaluator_version: evaluator-stub-1
+hard_fail_classes:
+  - theft_siu_bypass
+fairness_slices:
+  - age_group
+  - language
+reference_version: incumbent-ref-1
+created_at: "2026-11-28T00:00:00Z"

@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "slaicc"
+version = "0.0.0"
+description = "Self-Learning Agentic AI: Compliance and Control — local, deterministic demo (PROPOSED)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "see LICENSE" }
+# Runtime uses the Python standard library only (NFR-7). No runtime dependencies.
+dependencies = []
+
+[project.optional-dependencies]
+# Dev-only tools. Runtime stays stdlib-only.
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+slaicc = "slaicc.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

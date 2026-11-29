@@ -1,0 +1,14 @@
+# Protected-capability list (Risk-owned, versioned). Each capability must stay
+# within epsilon of the fixed reference version. Anything not listed is NOT
+# protected (the list is never claimed complete). PROPOSED.
+reference_version: incumbent-ref-1
+capabilities:
+  - name: non_target_water
+    epsilon: 0.02
+    description: Non-target water claims must not be mis-routed to fast-track.
+  - name: glass
+    epsilon: 0.02
+    description: Glass claim routing must not regress beyond the true 800 cutoff.
+  - name: all_other
+    epsilon: 0.02
+    description: Overall non-target routing must not regress.

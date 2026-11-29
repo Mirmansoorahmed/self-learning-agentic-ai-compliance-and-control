@@ -1,0 +1,40 @@
+# slaicc demo stack (PROPOSED). Two services on a private Compose network only.
+# No published ports to the internet; no outbound network at runtime beyond this network.
+# OPA policies and the catalog are mounted read-only.
+services:
+  opa:
+    image: openpolicyagent/opa:0.70.0
+    command:
+      - "run"
+      - "--server"
+      - "--addr=0.0.0.0:8181"
+      - "--log-level=error"
+      - "/policies"
+    volumes:
+      - ./catalog/policies:/policies:ro
+    networks:
+      - slaicc
+    # No ports exposed to the host by default; the app reaches OPA on the Compose network.
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: slaicc-app:dev
+    environment:
+      # Clearly-fake demo keys (NFR-3). Never real secrets.
+      SLAICC_HMAC_KEY: "FAKE-DEMO-HMAC-KEY-do-not-use"
+      SLAICC_PUBLISHER_KEY: "FAKE-DEMO-PUBLISHER-KEY-do-not-use"
+      SLAICC_OPA_MODE: "server"
+      SLAICC_OPA_URL: "http://opa:8181"
+      SLAICC_SEED: "20261128"
+    depends_on:
+      - opa
+    networks:
+      - slaicc
+    # The app container runs the CLI; the demo entrypoint is wired in a later phase.
+    command: ["slaicc", "ledger", "verify"]
+
+networks:
+  slaicc:
+    driver: bridge
