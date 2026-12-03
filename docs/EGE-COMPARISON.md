@@ -207,7 +207,7 @@ python summarise.py results_K100.json "Main run" 100 300 1000 3000 10000 30000
 ```
 Files: `ege_vs_brevet.py` (experiment), `summarise.py`, `results_*.json` (raw per-campaign output), `summary_*.txt`.
 
-### 4.7 What I did NOT run: plan for Kiro (all PROPOSED; hours are my estimates, not measurements)
+### 4.7 What I did NOT run: plan for follow-up work (all PROPOSED; hours are my estimates, not measurements)
 | # | Test | What it checks | Metrics | Effort |
 |---|---|---|---|---|
 | T2 | **Evaluator calibration and style gaming** | A noisy "LLM-judge" stub that rewards output style; candidates that change style but not accuracy. Compare naive vs calibrated bound (EGE Table 2/3 in our setting). | harmful-accept rate; extra labels spent on calibration | 4–6 h |

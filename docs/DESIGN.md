@@ -27,7 +27,7 @@
   4. §8 adds latency/cost, access control and CIA for the audit partition. §9 adds failure modes. §14 adds a v2 build add-on.
   5. §13 keeps the v1 critique (with what v2 did about each point) and adds **§13.2, a critique of v2 itself**.
   6. §15 and §17 updated. Research for each gap is in DESIGN-V2-RESEARCH.md (working portfolio).
-- **v2.1** (28 Nov 2026, Mir approved the diagram and v2): retitled **Self-Learning Agentic AI: Compliance and Control** with an internal-enterprise framing (employees + internal self-learning agents; allowlist, pinned versions, blocked unapproved; self-changes as proposals). Main diagram is now `diagrams/architecture-v2-final.png`. Build inputs for Kiro stay in the working portfolio. The sections below still use Vela and the insurer as the worked example; the architecture is unchanged.
+- **v2.1** (28 Nov 2026, Mir approved the diagram and v2): retitled **Self-Learning Agentic AI: Compliance and Control** with an internal-enterprise framing (employees + internal self-learning agents; allowlist, pinned versions, blocked unapproved; self-changes as proposals). Main diagram is now `diagrams/architecture-v2-final.png`. The sections below still use Vela and the insurer as the worked example; the architecture is unchanged.
 
 ---
 
@@ -462,7 +462,7 @@ Row 4 is the gap that triggered the five principles of §4.5. Other rows are unc
 
 ---
 
-## 14. Kiro build plan (3–4 weeks, PROPOSED; Kiro writes the code later)
+## 14. Build plan (3–4 weeks, PROPOSED)
 
 | Week | Deliverable | Done when |
 |---|---|---|
@@ -693,7 +693,7 @@ The patterns live in a **separate `intake-policy` repo** (Rego + YAML). Humans w
 | 8 | Evidence volume grows quickly | Cost, retention, GDPR | Digest-level reuse, retention by tier, no personal data in evidence |
 | 9 | Identity config changes happen in the IdP, outside Git | Changes bypass intake | IdP change feed → automatic CR; drift between the IdP and the catalog is an incident |
 
-### 16.13 Build plan add-on (2 weeks after §14, PROPOSED; Kiro writes the code)
+### 16.13 Build plan add-on (2 weeks after §14, PROPOSED)
 | Week | Deliverable | Done when |
 |---|---|---|
 | 5 | CR schema, ticket/form/PR intake, dedupe, steps 1–6 with signed attestations, OPA tiering with P/R/F/X patterns | A patch bump of a test MCP server auto-merges as a pin PR; adding a tool lands in R |

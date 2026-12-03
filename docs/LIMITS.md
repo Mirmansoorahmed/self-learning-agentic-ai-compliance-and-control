@@ -19,7 +19,7 @@ Nothing here is measured on real systems and nothing is a legal conclusion.
 - **Synthetic data only.** No real names, e-mails, IBANs or claims. Fake
   credentials look like `FAKE-HONEYTOKEN-...`.
 
-## Steering-compliance check limits
+## Repo-rules compliance check limits
 - The check in `tools/compliance_check.py` is a small, explainable, stdlib-only
   scanner for secret-looking strings, co-author/generated-by trailers and
   real-looking PII. It is a guardrail, not a secrets vault or a DLP product, and
@@ -51,4 +51,4 @@ Nothing here is measured on real systems and nothing is a legal conclusion.
 - **Determinism.** Every random draw is seeded; `make demo` output is reproducible
   and pinned in `demo/expected_output.md`.
 
-Further design-level limits are in `.kiro/specs/slaicc/design.md` (section 11).
+Further design-level limits are in `docs/spec/design.md` (section 11).

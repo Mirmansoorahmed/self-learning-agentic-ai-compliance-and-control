@@ -10,7 +10,7 @@ A fictional insurer with 2–3k employees uses AI assistants and coding agents, 
 2. **The agent cannot change itself.** Its prompt/memory/tool/MCP self-changes are proposals only. Safe memory writes auto-apply (T0/T1); risky ones are staged.
 3. **Governed change.** T0/T1 = routine, automatic after fast checks. T2/T3 = governed audit + human approval, then shadow → canary → enforce → rollback. Every step is a hash-chained evidence-ledger record with Annex IV 2(g)-style fields.
 
-**Technology (from steering):** Python 3.11+, OPA/Rego, Docker Compose, SQLite + plain files. Standard-library-first. Synthetic data only. No real vendor, account or API key. No network at runtime except localhost / the Compose network. No telemetry. No secrets (all fake credentials look like `FAKE-HONEYTOKEN-...`). No AI co-author lines anywhere.
+**Technology (project rules):** Python 3.10+, OPA/Rego, Docker Compose, SQLite + plain files. Standard-library-first. Synthetic data only. No real vendor, account or API key. No network at runtime except localhost / the Compose network. No telemetry. No secrets (all fake credentials look like `FAKE-HONEYTOKEN-...`). No AI co-author lines anywhere.
 
 **Out of scope:** real vendor integrations, real law interpretation, conformity assessment, the customer channel UI, pushing to any real catalog repo (the "PR to the catalog" is a local git commit in the demo workspace).
 

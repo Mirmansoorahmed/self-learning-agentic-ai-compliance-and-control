@@ -1,4 +1,4 @@
-"""Tests for the steering-compliance check (task 0.6, NFR-3/4/8)."""
+"""Tests for the repo-rules compliance check (task 0.6, NFR-3/4/8)."""
 
 from pathlib import Path
 

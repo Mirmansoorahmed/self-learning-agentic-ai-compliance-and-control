@@ -6,11 +6,11 @@ PKG := src
 
 .PHONY: test lint opa-test compliance demo demo-local report clean install-dev
 
-## Run the full test suite: steering check + lint + opa tests (skipped if absent) + pytest.
+## Run the full test suite: repo-rules check + lint + opa tests (skipped if absent) + pytest.
 test: compliance lint opa-test
 	PYTHONPATH=$(PKG) $(PYTHON) -m pytest
 
-## Steering-compliance check: no secrets, no co-author/generated-by trailers, no real PII.
+## Repo-rules compliance check: no secrets, no co-author/generated-by trailers, no real PII.
 compliance:
 	$(PYTHON) tools/compliance_check.py
 

@@ -3,7 +3,7 @@
 Plain dataclasses, JSON-serialisable, with a stable field order for
 deterministic hashing (NFR-1). Digests are SHA-256 over canonical JSON.
 
-Field shapes follow .kiro/specs/slaicc/design.md section 3. Only the models
+Field shapes follow docs/spec/design.md section 3. Only the models
 and helpers needed by later phases are defined here; behaviour (gateway,
 memcheck, verifier, audit, release) lands in its own phase.
 """

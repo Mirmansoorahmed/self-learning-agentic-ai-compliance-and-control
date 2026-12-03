@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Steering-compliance check for slaicc (task 0.6).
+"""Repo-rules compliance check for slaicc (task 0.6).
 
 Fails the build when tracked text files contain:
   - secret-looking strings (except clearly-fake `FAKE-...` demo values),
@@ -154,11 +154,11 @@ def main(argv: list[str] | None = None) -> int:
     root = Path(argv[0]).resolve() if argv else Path(__file__).resolve().parents[1]
     violations = scan_repo(root)
     if violations:
-        print("steering-compliance check: FAILED")
+        print("repo-rules compliance check: FAILED")
         for v in violations:
             print(f"  {v}")
         return 1
-    print("steering-compliance check: OK")
+    print("repo-rules compliance check: OK")
     return 0
 
 

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 # Clearly-fake demo keys. These are NOT secrets (NFR-3). The "FAKE-" prefix is
-# deliberate so the steering-compliance check can tell them apart from real ones.
+# deliberate so the repo-rules compliance check can tell them apart from real ones.
 _FAKE_HMAC_KEY = "FAKE-DEMO-HMAC-KEY-do-not-use"
 _FAKE_PUBLISHER_KEY = "FAKE-DEMO-PUBLISHER-KEY-do-not-use"
 
