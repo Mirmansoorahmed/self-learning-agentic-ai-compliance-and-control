@@ -38,3 +38,4 @@ demo.crstore.db
 /publish/
 .demo-work/
 /tmp/
+*.evidence.db

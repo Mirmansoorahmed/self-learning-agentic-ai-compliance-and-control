@@ -7,7 +7,7 @@ name = "slaicc"
 version = "0.0.0"
 description = "Self-Learning Agentic AI: Compliance and Control — local, deterministic demo (PROPOSED)"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 license = { text = "see LICENSE" }
 # Runtime uses the Python standard library only (NFR-7). No runtime dependencies.
 dependencies = []
@@ -28,6 +28,7 @@ addopts = "-q"
 
 [tool.ruff]
 line-length = 100
+target-version = "py310"
 src = ["src", "tests"]
 
 [tool.ruff.lint]

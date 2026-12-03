@@ -5,7 +5,7 @@ package is imported at runtime. Any future runtime dependency must be listed her
 with a one-line reason before it is added.
 
 ## Runtime
-- (none) — Python 3.11+ standard library only.
+- (none) — Python 3.10+ standard library only.
 
 ## Dev-only (not shipped, not imported at runtime)
 - `pytest` — test runner (`make test`).
