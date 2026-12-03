@@ -85,7 +85,7 @@ catalog/      allowlist, pinned digests, protected capabilities, audit plans, Re
 data/         synthetic candidates, behaviour traces and a synthetic claims world
 demo/         run_demo.sh and the pinned expected output
 tests/        pytest, mirrors src/
-docs/         DESIGN.md, EGE-COMPARISON.md, LIMITS.md, operations.md, spec/ (requirements, design, tasks), diagrams/
+docs/         DESIGN.md, EGE-COMPARISON.md, LIMITS.md, operations.md, report.pdf (case study), cv-linkedin.md, spec/ (requirements, design, tasks), diagrams/
 ```
 
 ## Limits
