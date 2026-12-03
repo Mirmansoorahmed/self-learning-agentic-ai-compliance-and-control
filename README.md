@@ -1,5 +1,7 @@
 # Self-Learning Agentic AI: Compliance and Control
 
+[![ci](https://github.com/Mirmansoorahmed/self-learning-agentic-ai-compliance-and-control/actions/workflows/ci.yml/badge.svg)](https://github.com/Mirmansoorahmed/self-learning-agentic-ai-compliance-and-control/actions/workflows/ci.yml)
+
 **Problem.** Employees and internal self-learning agents install MCP servers, plugins, skills and packages, and a self-learning agent can rewrite its own prompt, memory and tools. Without a gate, a poisoned tool, a quietly added permission or a change that "improves" one skill while harming another reaches production, and nobody can show afterwards who approved what and on which evidence.
 
 **What it does.** A local, deterministic reference implementation of three controls. (1) A gateway runs only allowlisted items at a pinned digest; anything else is blocked and becomes one Change Request. (2) The agent cannot change itself: memory writes, prompt changes and tool changes are proposals, classified into risk tiers by policy-as-code. (3) Risky changes get a governed audit on fresh, single-use data, human approval by named roles, then shadow, canary, enforce and rollback, and every step is a record in a hash-chained evidence ledger. It adds to the repo, tool catalog and CI the company already runs; it replaces none of them.
